@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Колода «Ближе»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: tender, quiet, intimate
+   IDEA a real deck of conversation cards laid on a table between two people
+   PICTURE the card itself: back with two overlapping circles (two people meeting), face with the question
+   COLOUR white / near-black ground, deep indigo card, coral accent for the action and level
+   TYPE Unbounded for the name + Manrope for questions and text
+   LAYOUT one centred column on every width: name and counter, the card, progress, buttons, rules */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111216);--ink:light-dark(#16172b,#eeeef5);--mute:light-dark(#585a74,#a6a8bd);--card:#262a6e;--on:#f6f4ff;--acc:#ff5a3c;--line:light-dark(#e3e3ee,#2b2c38);--soft:light-dark(#f2f2f8,#1b1c24)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.app{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px max(16px,4vw) 32px}
+.wrap{width:100%;max-width:520px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font:700 clamp(30px,6vw,40px)/1.05 Unbounded,Manrope,sans-serif;letter-spacing:-.02em;margin:0}
+.count{color:var(--mute);font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lead{margin:0;color:var(--mute);font-size:15px}
+.slogan{margin:-8px 0 0;font-weight:700;font-size:18px;color:var(--acc)}
+.stage{display:flex;justify-content:center;perspective:1400px}
+.card{position:relative;width:min(100%,47svh);aspect-ratio:3/4;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.2,1);cursor:pointer}
+.card.open{transform:rotateY(180deg)}
+.card.deal{animation:deal .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes deal{from{opacity:0;transform:rotateY(180deg) translateY(26px) rotate(-3deg)}to{opacity:1;transform:rotateY(180deg)}}
+.face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;color:var(--on);background:var(--card);box-shadow:0 22px 40px -22px rgba(20,20,70,.7),inset 0 0 0 1px rgba(255,255,255,.08)}
+.back svg{position:absolute;inset:0;width:100%;height:100%}
+.front{transform:rotateY(180deg);display:flex;flex-direction:column;padding:clamp(20px,5vw,30px)}
+.lvl{color:var(--acc);font-weight:700;font-size:14px}
+.q{margin:auto 0;font-weight:600;font-size:clamp(20px,4.4vw,27px);line-height:1.32;text-wrap:balance}
+.meta{display:flex;justify-content:space-between;font-size:13px;opacity:.72}
+.bar{height:6px;border-radius:6px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:6px;transition:width .4s}
+.actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+button{font:inherit;font-weight:700;min-height:52px;border-radius:14px;border:0;cursor:pointer;padding:0 18px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.draw{background:var(--acc);color:#fff;font-size:17px}
+.draw:hover{filter:brightness(1.06)}
+.draw:active,.ghost:active{transform:translateY(1px)}
+.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.ghost:hover{border-color:var(--mute)}
+.rules{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px;font-size:15px}
+.rules p{margin:0}
+.rules b{font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.link{background:none;border:0;padding:0;min-height:44px;color:var(--mute);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap}
+.confirm.on{display:flex}
+.confirm button{min-height:44px;font-size:15px}
+.support[hidden]{display:none}
+.support{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.support p{margin:0;font-size:15px;flex:1 1 220px}
+.donate{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:14px;background:var(--card);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.donate:hover{filter:brightness(1.15)}
+.donate:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.toast{min-height:20px;font-size:14px;color:var(--mute);text-align:right}
+@media (prefers-reduced-motion:reduce){.card,.bar i{transition:none}.card.deal{animation:none}}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="wrap top">
+    <h1>Ближе</h1>
+    <span class="count" id="count">52 вопроса</span>
+  </div>
+  <p class="wrap slogan">Смелость быть настоящими</p>
+  <p class="wrap lead">Колода глубоких вопросов, чтобы по-настоящему узнать друг друга. Играйте вдвоём или компанией.</p>
+
+  <div class="wrap stage">
+    <div class="card" id="card" role="button" tabindex="0" aria-label="Вытянуть карту">
+      <div class="face back" aria-hidden="true">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" id="backArt"></svg>
+      </div>
+      <div class="face front" aria-live="polite">
+        <p class="q" id="q"></p>
+        <div class="meta"><span>Ближе</span><span id="no"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap bar" aria-hidden="true"><i id="prog"></i></div>
+
+  <div class="wrap actions">
+    <button class="draw" id="draw" type="button">Вытянуть карту</button>
+    <button class="ghost" id="copy" type="button">Скопировать</button>
+  </div>
+  <div class="wrap toast" id="toast" role="status"></div>
+
+  <section class="wrap rules">
+    <p><b>Как играть.</b> Кто вытянул карту, отвечает первым, дальше по кругу. Потом карту тянет следующий.</p>
+    <p>Если в вопросе есть «я» или «мне», выбери, к кому из игроков ты обращаешься.</p>
+    <p>Слушайте до конца: без советов, оценок и «а вот у меня». Один раз за игру можно сказать «пас».</p>
+    <p>Вопросы выпадают случайно и не повторяются, пока не пройдёте всю колоду. Прогресс сохраняется на этом устройстве.</p>
+    <div class="row">
+      <button class="link" id="reset" type="button">Перемешать колоду заново</button>
+      <div class="confirm" id="confirm">
+        <span>Начать сначала?</span>
+        <button class="ghost" id="yes" type="button">Да</button>
+        <button class="ghost" id="no-btn" type="button">Нет</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap support">
+    <p>Игра бесплатная. Если она вам понравилась, можно поддержать автора любой суммой.</p>
+    <a class="donate" href="https://t.tb.ru/pm_short/79mY4nNaszs" target="_blank" rel="noopener">Поддержать автора</a>
+  </section>
+</main>
+
+<script>
+{
+const LEVELS=['Истории', 'Про тебя', 'Глубже', 'Между нами'];
+const RAW=[
+['Расскажи о дне, который разделил твою жизнь на «до» и «после».',
+'Какое твоё самое раннее воспоминание? Как думаешь, почему память сохранила именно его?',
+'Расскажи о человеке, который поверил в тебя раньше, чем ты сам(а).',
+'Вспомни момент, когда ты впервые почувствовал(а) себя взрослым. Что случилось?',
+'Расскажи о самом смелом решении в своей жизни. Чего ты тогда боялся(лась)?',
+'Расскажи о времени, когда было очень трудно. Что тебя вытащило?',
+'Расскажи историю, за которую тебе было стыдно, а сейчас смешно.',
+'Расскажи о самом запоминающемся подарке в твоей жизни: который подарили тебе или который подарил(а) ты.',
+'Когда ты в последний раз смеялся(лась) до слёз? Над чем?',
+'Расскажи о встрече, которая как будто была не случайной.',
+'Вспомни, когда тебя по-настоящему поддержали. Что именно сделал этот человек?',
+'Какую ссору ты помнишь до сих пор? Чему она тебя научила?',
+'Если бы можно было заново прожить один день своей жизни, какой бы ты выбрал(а)?',
+'Когда ты в последний раз делал(а) что-то впервые? Как это было?',
+'Расскажи, как одно твоё «нет» изменило твою жизнь.'],
+['Что из поведения родителей ты замечаешь в себе, хотя обещал(а) себе никогда так не делать?',
+'Какую похвалу тебе трудно принять? Почему?',
+'Что ты в себе любишь, но стесняешься сказать вслух? Скажи сейчас.',
+'О какой своей мечте ты почти никому не говоришь?',
+'Чему тебя научил самый трудный человек в твоей жизни?',
+'Где в жизни ты чувствуешь себя самозванцем?',
+'Чем бы ты занимался(лась) каждый день, если бы деньги не имели значения?',
+'Кому ты так и не сказал(а) спасибо, хотя очень стоило бы?',
+'Что в тебе изменилось, а близкие ещё не заметили?',
+'По каким мелочам ты понимаешь, что тебя любят? Вспомни конкретный случай.',
+'Что ты хотел(а) бы, чтобы люди о тебе знали, но они не спрашивают?',
+'Какую фразу родителей ты помнишь дословно?',
+'Что в твоей семье говорили о деньгах? Что из этого живёт в тебе сейчас?',
+'Что возвращает тебе силы, когда их совсем нет?',
+'Тебе 80. Что ты рассказываешь внукам о своей жизни?',
+'Что ты хочешь успеть, пока молод(а)?'],
+['Что страшнее: что тебя увидят настоящим или что не увидят вовсе?',
+'Что ты давно собираешься изменить, но не меняешь? Что хорошего тебе даёт то, что всё остаётся как есть?',
+'Что тебя сильнее всего бесит в людях, и где это есть в тебе?',
+'Чему ты завидуешь так, что стыдно признаться?',
+'Какую свою силу ты прячешь, потому что боишься, что она разрушит отношения?',
+'Если твоя душа выбрала эту жизнь ради одного урока, ради какого?',
+'Какой опыт ты никогда не выбрал(а) бы умом, но душой благодарен(на) за него?',
+'В какой момент жизни ты был(а) больше всего собой? Что ты тогда делал(а)?',
+'Какое решение ты принял(а) вопреки всем и оказался(лась) прав(а)?',
+'Если бы Бог ответил на один твой вопрос, о чём бы ты спросил(а)?',
+'С кем ты чувствуешь себя ребёнком, а с кем строгим родителем?',
+'Что тебе легче: помогать другим или просить помощи для себя? Вспомни случай.'],
+['Какое первое впечатление я на тебя произвёл(а)? Оно изменилось?',
+'Что мне нужно знать о тебе, чтобы случайно не ранить?',
+'Чего ты от меня ждёшь, но не просишь, потому что боишься отказа?',
+'Задай мне вопрос, который давно хочешь задать.',
+'Что во мне напоминает тебе тебя самого(саму)?',
+'За что тебе хочется сказать мне спасибо?',
+'Что тебе во мне непонятно? Спроси.',
+'Скажи мне что-то хорошее, что ты обычно держишь при себе.',
+'Посмотрите друг другу в глаза минуту молча. Потом скажите, что заметили.']];
+const Q=RAW.flatMap((arr,l)=>arr.map(t=>({t,l})));
+const N=Q.length, KEY='blizhe-deck-v2';
+const $=id=>document.getElementById(id);
+const card=$('card'), drawBtn=$('draw');
+let st;
+
+const shuffle=()=>{const a=Q.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fresh=()=>({order:shuffle(),pos:0});
+const valid=s=>s&&Array.isArray(s.order)&&s.order.length===N&&typeof s.pos==='number'&&s.pos>=0&&s.pos<=N;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const load=d=>{if(valid(d))return d;try{const s=JSON.parse(localStorage.getItem(KEY));if(valid(s))return s}catch(e){}return fresh()};
+
+const plural=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'карта':a>=2&&a<=4&&(b<10||b>=20)?'карты':'карт'};
+
+function paint(){
+  const done=st.pos>=N;
+  $('count').textContent=st.pos===0?N+' '+({1:'вопрос',2:'вопроса',3:'вопроса',4:'вопроса'}[N%10]&&(N%100<10||N%100>20)?({1:'вопрос',2:'вопроса',3:'вопроса',4:'вопроса'}[N%10]):'вопросов'):done?'Колода пройдена':'Осталось '+(N-st.pos)+' '+plural(N-st.pos);
+  $('prog').style.width=(st.pos/N*100)+'%';
+  drawBtn.textContent=st.pos===0?'Вытянуть карту':done?'Начать новую колоду':'Следующая карта';
+  card.setAttribute('aria-label',drawBtn.textContent);
+  if(st.pos>0){
+    const k=st.order[st.pos-1], c=Q[k];
+    $('q').textContent=c.t;
+    $('no').textContent=st.pos+' из '+N;
+    card.classList.add('open');
+  }else card.classList.remove('open');
+}
+
+function draw(){
+  if(st.pos>=N){st=fresh()}
+  const first=!card.classList.contains('open');
+  st.pos++;save();paint();
+  if(!first){card.classList.remove('deal');void card.offsetWidth;card.classList.add('deal')}
+}
+
+let tt;
+const toast=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',1800)};
+
+function copy(){
+  if(st.pos===0){toast('Сначала вытяни карту');return}
+  const text=Q[st.order[st.pos-1]].t;
+  try{navigator.clipboard.writeText(text).then(()=>toast('Вопрос скопирован'),()=>toast('Не получилось скопировать'))}catch(e){toast('Не получилось скопировать')}
+}
+
+function art(){
+  const s=$('backArt');let h='';
+  for(let r=18;r<300;r+=13)h+=`<circle cx="150" cy="200" r="${r}" fill="none" stroke="#fff" stroke-opacity="${(.09-r/5000).toFixed(3)}"/>`;
+  h+=`<defs><clipPath id="cl"><circle cx="124" cy="196" r="66"/></clipPath></defs>
+  <circle cx="176" cy="196" r="66" fill="#ff5a3c" clip-path="url(#cl)" opacity=".9"/>
+  <circle cx="124" cy="196" r="66" fill="none" stroke="#f6f4ff" stroke-width="3"/>
+  <circle cx="176" cy="196" r="66" fill="none" stroke="#f6f4ff" stroke-width="3"/>
+  <text x="150" y="338" text-anchor="middle" fill="#f6f4ff" font-family="Unbounded,Manrope,sans-serif" font-weight="700" font-size="22">Ближе</text>
+  <text x="150" y="362" text-anchor="middle" fill="#f6f4ff" fill-opacity=".7" font-family="Manrope,sans-serif" font-size="13">нажми, чтобы вытянуть</text>`;
+  s.innerHTML=h;
+}
+
+function start(d){
+  st=load(d&&d.order?d:null);
+  art();paint();
+  drawBtn.addEventListener('click',draw);
+  card.addEventListener('click',draw);
+  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();draw()}});
+  $('copy').addEventListener('click',copy);
+  $('reset').addEventListener('click',()=>$('confirm').classList.add('on'));
+  $('no-btn').addEventListener('click',()=>$('confirm').classList.remove('on'));
+  $('yes').addEventListener('click',()=>{st=fresh();save();paint();$('confirm').classList.remove('on');toast('Колода перемешана')});
+  window.claude?.hot?.snapshot?.(()=>st);
+}
+
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
